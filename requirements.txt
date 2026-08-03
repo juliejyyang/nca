@@ -1,0 +1,8 @@
+numpy
+pillow
+requests
+matplotlib
+jax[cuda12]
+ipython
+tqdm
+moviepy<2.0
