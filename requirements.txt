@@ -2,7 +2,9 @@ numpy
 pillow
 requests
 matplotlib
-jax[cuda12]
+jax
+flax
+optax
 ipython
 tqdm
 moviepy<2.0

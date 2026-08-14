@@ -1,21 +1,17 @@
-import os
-import io
-import PIL.Image, PIL.ImageDraw
 import base64
-import zipfile
-import json
-import requests
-import numpy as np
+import io
+import os
+
 import matplotlib.pylab as pl
-import glob
-import jax
-import jax.numpy as jnp
-from IPython.display import Image, HTML, clear_output, display
-import tqdm
-import moviepy.editor as mvp
+import numpy as np
+import PIL.Image
+import PIL.ImageDraw
+from IPython.display import HTML, Image, clear_output, display
 from moviepy.video.io.ffmpeg_writer import FFMPEG_VideoWriter
 
 os.environ['FFMPEG_BINARY'] = 'ffmpeg'
+import moviepy.editor as mvp
+from moviepy.video.io.ffmpeg_writer import FFMPEG_VideoWriter
 clear_output()
 
 # numpy array --> PIL Image object
