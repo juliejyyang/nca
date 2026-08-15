@@ -1,4 +1,5 @@
 import os
+import sys
 import glob
 import pickle
 import jax
@@ -20,6 +21,18 @@ print('jax %s | backend: %s | devices: %s'
 if jax.default_backend() == 'cpu':
     print('WARNING: running on CPU. An 8000-step run takes days at this rate.',
           flush=True)
+
+# Checked before any real work so a refusal costs nothing.
+os.makedirs('train_log', exist_ok=True)
+existing = os.listdir('train_log')
+if existing and '--fresh' not in sys.argv:
+  raise SystemExit(
+      'train_log/ already holds %d files, including %d checkpoint(s).\n'
+      'Training wipes it on startup, so refusing to clobber a previous run.\n'
+      'Pass --fresh to discard them, or move the directory aside to keep it.'
+      % (len(existing), sum(f.endswith('.pkl') for f in existing)))
+for f_ in existing:
+  os.remove(os.path.join('train_log', f_))
 
 target_img = load_emoji(TARGET_EMOJI)
 imshow(zoom(to_rgb(target_img), 2), fmt='png')
@@ -61,10 +74,6 @@ opt_state = optimizer.init(params)
 loss0 = float(loss_f(seed[None])[0])
 
 pool = SamplePool(x=np.repeat(seed[None, ...], POOL_SIZE, 0))
-
-os.makedirs('train_log', exist_ok=True)
-for f_ in os.listdir('train_log'):
-  os.remove(os.path.join('train_log', f_))
 
 #@title Training Loop (JAX)
 from functools import partial
