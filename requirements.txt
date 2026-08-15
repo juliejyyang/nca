@@ -2,11 +2,23 @@ numpy
 pillow
 requests
 matplotlib
-# flax <0.10.2 calls jax.core.find_top_trace, which jax 0.11 removed.
-# Unpinned, pip is free to pair a 2024 flax with a current jax and the
-# mismatch only surfaces at ca.init().
+# flax must be new enough to reach jax.extend.core for its trace state.
+# jax 0.11 removed both jax.core.find_top_trace (breaks flax <0.10) and
+# jax.core.get_opaque_trace_state (breaks the 0.10/0.11 series, including
+# the build preinstalled on Kaggle). Both only fail at ca.init(), not at
+# import, so an unpinned env looks healthy until several cells in.
+# 0.12.8 is the pairing verified against jax 0.11.0; it is not necessarily
+# the lowest that works.
+#
+# DO NOT install this file on Kaggle/Colab. GPU support lives in separate
+# jax-cuda12-plugin / jax-cuda12-pjrt packages that must version-match jaxlib
+# exactly. Upgrading jax alone leaves the plugin behind, and it is then
+# silently disabled ("not compatible with the installed jaxlib version"),
+# dropping you to CPU. Those images ship a matched set already -- use it.
+# On a self-managed GPU box, install the stack as a unit instead:
+#   pip install -U "jax[cuda12]==0.11.0"
 jax>=0.11
-flax>=0.10.2
+flax>=0.12.8
 optax>=0.2.2
 ipython
 tqdm

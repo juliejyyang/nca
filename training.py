@@ -13,6 +13,13 @@ from model import *
 from media_utils import *
 from training_utils import *
 
+# A CPU fallback is silent otherwise -- it just runs ~100x slower, which is
+# easy to mistake for "training is slow" rather than "no GPU was found".
+print('jax %s | backend: %s | devices: %s'
+      % (jax.__version__, jax.default_backend(), jax.devices()), flush=True)
+if jax.default_backend() == 'cpu':
+    print('WARNING: running on CPU. An 8000-step run takes days at this rate.',
+          flush=True)
 
 target_img = load_emoji(TARGET_EMOJI)
 imshow(zoom(to_rgb(target_img), 2), fmt='png')

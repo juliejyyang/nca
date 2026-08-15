@@ -69,13 +69,14 @@ with VideoWriter(out_fn) as vid:
 mvp.ipython_display(out_fn)
 
 # training progress (batches)
+
 frames = sorted(glob.glob('train_log/batches_*.jpg'))
 if frames:
-    mvp.ImageSequenceClip(frames, fps=10.0).write_videofile('batches.mp4')
+    mvp.ImageSequenceClip(frames, fps=10.0).write_videofile('batches.mp4', fps=10.0)
     mvp.ipython_display('batches.mp4')
 
 # pool contents
 frames = sorted(glob.glob('train_log/*_pool.jpg'))[:80]
 if frames:
-    mvp.ImageSequenceClip(frames, fps=20.0).write_videofile('pool.mp4')
+    mvp.ImageSequenceClip(frames, fps=20.0).write_videofile('pool.mp4', fps=20.0)
     mvp.ipython_display('pool.mp4')
