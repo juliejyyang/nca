@@ -1,6 +1,10 @@
+import jax
+import jax.numpy as jnp
 from flax import linen as nn
 from jax import lax
 from config import *
+import jax
+import jax.numpy as jnp
 
 def get_living_mask(x):
   alpha = x[..., 3:4]

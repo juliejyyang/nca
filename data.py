@@ -1,8 +1,10 @@
 import io
 import PIL.Image
+import jax.numpy as jnp
 import numpy as np
 import requests
 from config import *
+import jax.numpy as jnp
 
 def load_image(url, max_size=TARGET_SIZE):
   r = requests.get(url)

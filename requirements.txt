@@ -2,9 +2,12 @@ numpy
 pillow
 requests
 matplotlib
-jax
-flax
-optax
+# flax <0.10.2 calls jax.core.find_top_trace, which jax 0.11 removed.
+# Unpinned, pip is free to pair a 2024 flax with a current jax and the
+# mismatch only surfaces at ca.init().
+jax>=0.11
+flax>=0.10.2
+optax>=0.2.2
 ipython
 tqdm
 moviepy<2.0

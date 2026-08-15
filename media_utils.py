@@ -2,6 +2,24 @@ import base64
 import io
 import os
 
+
+def in_notebook():
+  """True only under an IPython kernel, not `python foo.py` or plain ipython."""
+  try:
+    from IPython import get_ipython
+    return type(get_ipython()).__module__.startswith('ipykernel')
+  except Exception:
+    return False
+
+
+IN_NOTEBOOK = in_notebook()
+
+import matplotlib
+if not IN_NOTEBOOK:
+  # Default backend here is TkAgg, whose show() blocks until the window is
+  # closed -- that stalls the training loop at the first plot_loss() call.
+  matplotlib.use('Agg')
+
 import matplotlib.pylab as pl
 import numpy as np
 import PIL.Image
@@ -12,7 +30,8 @@ from moviepy.video.io.ffmpeg_writer import FFMPEG_VideoWriter
 os.environ['FFMPEG_BINARY'] = 'ffmpeg'
 import moviepy.editor as mvp
 from moviepy.video.io.ffmpeg_writer import FFMPEG_VideoWriter
-clear_output()
+if IN_NOTEBOOK:
+  clear_output()   # no-op outside a kernel, but skip it to keep script logs
 
 # numpy array --> PIL Image object
 def np2pil(a):

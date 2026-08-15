@@ -1,3 +1,12 @@
+import os
+import glob
+import jax
+import jax.numpy as jnp
+import numpy as np
+import matplotlib.pylab as pl
+from data import *
+from media_utils import *
+
 # training utilities
 # (sample pool, model export, damage)
 from google.protobuf.json_format import MessageToDict
@@ -83,7 +92,11 @@ def visualize_batch(x0, x, step_i):
   imshow(vis)
 
 def plot_loss(loss_log):
-  pl.figure(figsize=(10, 4))
+  fig = pl.figure(figsize=(10, 4))
   pl.title('Loss history (log10)')
   pl.plot(np.log10(loss_log), '.', alpha=0.1)
-  pl.show()
+  pl.savefig('train_log/loss.png')
+  if IN_NOTEBOOK:
+    pl.show()
+  # 8000 steps / 100 = 80 figures otherwise, all held open by pyplot
+  pl.close(fig)

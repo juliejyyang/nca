@@ -1,13 +1,23 @@
-#@title Choose Target Image { vertical-output: true}
-#url = 'https://github.com/google-research/self-organising-systems/blob/master/assets/growing_ca/planaria2_48.png?raw=true'
-#target_img = load_image(url, 48)
+import os
+import glob
+import pickle
+import jax
+import jax.numpy as jnp
+import numpy as np
+import optax
+import tqdm
+import moviepy.editor as mvp
+from config import *
+from data import *
+from model import *
+from media_utils import *
+from training_utils import *
+
 
 target_img = load_emoji(TARGET_EMOJI)
 imshow(zoom(to_rgb(target_img), 2), fmt='png')
 
 #@title Initialize Training (JAX)
-import optax
-
 p = TARGET_PADDING
 pad_target = jnp.pad(target_img, ((p, p), (p, p), (0, 0)))
 h, w = pad_target.shape[:2]
@@ -112,54 +122,11 @@ for i in range(8000 + 1):
         plot_loss(loss_log)
         save_params(params, 'train_log/%04d.pkl' % step_i)
 
+    # flush=True: stdout is a pipe (not a tty) under `!python`, so it is
+    # block-buffered and a '\r'-terminated line would otherwise never appear.
     print('\r step: %d, log10(loss): %.3f' % (len(loss_log), np.log10(float(loss))),
-          end='')
+          end='', flush=True)
 
-    #@title Training Progress (Checkpoints) — JAX (vmapped)
-
-    def load_params(fn):
-        with open(fn, 'rb') as f:
-            return pickle.load(f)
-
-    checkpoint_steps = [100, 500, 1000, 4000]
-    checkpoints = [load_params('train_log/%04d.pkl' % i) for i in checkpoint_steps]
-
-    # Stack the four param pytrees leaf-by-leaf: every weight tensor
-    # gains a leading axis of size len(checkpoints).
-    stacked = jax.tree_util.tree_map(
-        lambda *leaves: jnp.stack(leaves), *checkpoints)
-
-    @jax.jit
-    def step_all(stacked_params, x, keys):
-        # vmap over: params axis 0, state axis 0, one key per model.
-        # Each model steps its own grid — 4 models in one device call.
-        return jax.vmap(
-            lambda p, xk, k: ca.apply(p, xk[None], k)[0]
-        )(stacked_params, x, keys)
-
-    out_fn = 'train_steps_damage_%d.mp4' % DAMAGE_N
-
-    # One seed grid per checkpoint
-    x = jnp.zeros([len(checkpoints), 72, 72, CHANNEL_N], jnp.float32)
-    x = x.at[:, 36, 36, 3:].set(1.0)
-
-    key = jax.random.PRNGKey(1)
-    with VideoWriter(out_fn) as vid:
-        for i in tqdm.trange(500):
-            vis = np.hstack(np.asarray(to_rgb(x)))
-            vid.add(zoom(vis, 2))
-            key, sub = jax.random.split(key)
-            keys = jax.random.split(sub, len(checkpoints))
-            x = step_all(stacked, x, keys)
-
-    mvp.ipython_display(out_fn)
-
-    # training progress (batches)
-    frames = sorted(glob.glob('train_log/batches_*.jpg'))
-    mvp.ImageSequenceClip(frames, fps=10.0).write_videofile('batches.mp4')
-    mvp.ipython_display('batches.mp4')
-
-    # pool contents
-    frames = sorted(glob.glob('train_log/*_pool.jpg'))[:80]
-    mvp.ImageSequenceClip(frames, fps=20.0).write_videofile('pool.mp4')
-    mvp.ipython_display('pool.mp4')
+# final checkpoint, so eval.py always has the end state to load
+save_params(params, 'train_log/%04d.pkl' % len(loss_log))
+print('\ndone. run eval.py to render videos.')
