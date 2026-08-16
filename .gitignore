@@ -2,3 +2,4 @@
 __pycache__/
 train_log/
 *.mp4
+weights.json

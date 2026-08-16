@@ -8,6 +8,7 @@ import pickle
 import jax
 import jax.numpy as jnp
 import numpy as np
+import PIL.Image
 import tqdm
 import moviepy.editor as mvp
 
@@ -68,15 +69,26 @@ with VideoWriter(out_fn) as vid:
 
 mvp.ipython_display(out_fn)
 
-# training progress (batches)
+def video_from_jpgs(pattern, out_fn, fps, limit=None):
+    """Encode a directory of JPEGs via FFMPEG_VideoWriter.
 
-frames = sorted(glob.glob('train_log/batches_*.jpg'))
-if frames:
-    mvp.ImageSequenceClip(frames, fps=10.0).write_videofile('batches.mp4', fps=10.0)
-    mvp.ipython_display('batches.mp4')
+    Deliberately not moviepy's ImageSequenceClip.write_videofile: on some
+    moviepy+decorator pairings (Kaggle's, not this repo's pinned one) the
+    use_clip_fps_by_default decorator drops fps to None even when it is
+    passed explicitly, and ffmpeg dies on '%.02f' % None. VideoWriter wraps
+    FFMPEG_VideoWriter directly, which is the path the checkpoint video
+    above already uses successfully.
+    """
+    frames = sorted(glob.glob(pattern))[:limit]
+    if not frames:
+        print('no frames matching %s -- skipping %s' % (pattern, out_fn))
+        return
+    with VideoWriter(out_fn, fps=fps) as vid:
+        for fn in frames:
+            vid.add(np.asarray(PIL.Image.open(fn)))
+    print('wrote %s (%d frames)' % (out_fn, len(frames)))
+    mvp.ipython_display(out_fn)
 
-# pool contents
-frames = sorted(glob.glob('train_log/*_pool.jpg'))[:80]
-if frames:
-    mvp.ImageSequenceClip(frames, fps=20.0).write_videofile('pool.mp4', fps=20.0)
-    mvp.ipython_display('pool.mp4')
+
+video_from_jpgs('train_log/batches_*.jpg', 'batches.mp4', 10.0)
+video_from_jpgs('train_log/*_pool.jpg', 'pool.mp4', 20.0, limit=80)
