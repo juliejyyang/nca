@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Growing Neural CA</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; flex-direction: column;
+           align-items: center; gap: 12px; padding: 24px; background: #fafafa;
+           color: #222; }
+    canvas { width: 432px; height: 432px;       /* 72 * 6 */
+             image-rendering: pixelated;         /* crisp, not blurry */
+             border: 1px solid #ddd; background: #fff; cursor: crosshair; }
+    button { font: inherit; padding: 4px 14px; }
+    #hint { font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+  <canvas id="ca" width="72" height="72"></canvas>
+  <div>
+    <button id="playPause">Pause</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div id="hint">click the canvas to damage it &mdash; it should regrow</div>
+
+  <script src="demo.js"></script>
+</body>
+</html>
